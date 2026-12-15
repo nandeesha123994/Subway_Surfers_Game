@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RAIL RUSH 3D — Endless Runner</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<div id="game-container"></div>
+<div id="toast"></div>
+
+<!-- Loading Screen -->
+<div id="loading-screen" class="screen active">
+  <div class="logo-title">RAIL RUSH 3D</div>
+  <div class="logo-sub">20 Worlds • Endless Arcade Action</div>
+  <div class="progress-wrap"><div id="load-bar" class="progress-fill"></div></div>
+  <div id="load-text" style="margin-top:12px;font-size:0.85rem;color:var(--text-muted);font-weight:600;">Initializing 3D Engine...</div>
+</div>
+
+<!-- Main Menu -->
+<div id="main-menu" class="screen">
+  <div class="top-bar">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="pill"><span class="coin-dot"></span><span id="menu-coins">0</span></div>
+      <div class="pill">🏆 <span id="menu-highscore">0</span></div>
+      <div class="pill">🛹 <span id="menu-boards">0</span></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-glass btn-sm" id="btn-mute-menu">🔊 Sound</button>
+      <button class="btn btn-glass btn-sm" id="btn-settings-menu">⚙️ Settings</button>
+    </div>
+  </div>
+
+  <div class="menu-center">
+    <div class="logo-title">RAIL RUSH 3D</div>
+    <div class="world-badge" id="menu-world-badge">World 1: City Railway Station</div>
+    <div style="font-size:0.85rem;color:#e2e8f0;font-weight:600;" id="menu-char-badge">Runner: Kai • Street Red</div>
+    <button class="btn btn-play" id="btn-play" style="margin-top:10px;">▶ PLAY NOW</button>
+    <div style="font-size:0.78rem;color:var(--text-muted);text-align:center;margin-top:4px;">
+      Desktop: Arrow Keys / WASD • Space Jump • H Hoverboard • Esc Pause<br>
+      Mobile: Swipe Left / Right / Up / Down
+    </div>
+  </div>
+
+  <div class="menu-nav">
+    <button class="nav-btn" data-open="worlds-screen"><span class="ico">🌍</span><span>20 Worlds</span></button>
+    <button class="nav-btn" data-open="chars-screen"><span class="ico">🏃</span><span>Runners</span></button>
+    <button class="nav-btn" data-open="shop-screen"><span class="ico">⚡</span><span>Shop</span></button>
+    <button class="nav-btn" data-open="missions-screen"><span class="ico">🎯</span><span>Missions</span><span id="badge-missions" class="badge-dot"></span></button>
+    <button class="nav-btn" data-open="daily-screen"><span class="ico">🎁</span><span>Daily</span><span id="badge-daily" class="badge-dot"></span></button>
+    <button class="nav-btn" data-open="leaderboard-screen"><span class="ico">🏅</span><span>Leaders</span></button>
+  </div>
+</div>
+
+<!-- In-Game HUD -->
+<div id="hud-screen" class="screen">
+  <div class="hud-top">
+    <div class="hud-stats">
+      <div class="hud-score-box">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
+          <div class="hud-score" id="hud-score">0</div>
+          <div style="font-weight:900;color:var(--primary);font-size:0.9rem;" id="hud-mult">x1</div>
+        </div>
+        <div class="hud-meta">
+          <span id="hud-dist">0m / 600m</span>
+          <span id="hud-speed">42 km/h</span>
+        </div>
+        <div class="level-prog-wrap"><div id="hud-prog" class="level-prog-fill"></div></div>
+      </div>
+      <div class="pill" style="align-self:flex-start;padding:5px 12px;font-size:0.78rem;" id="hud-mission-pill">🎯 Mission: --</div>
+    </div>
+
+    <div class="hud-right interactive">
+      <div class="pill"><span class="coin-dot"></span><span id="hud-coins">0</span></div>
+      <button class="btn btn-glass btn-sm" id="btn-mute-hud">🔊</button>
+      <button class="btn btn-glass btn-sm" id="btn-pause">⏸</button>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="powerup-bars" id="hud-powerups"></div>
+    <div class="interactive" style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-accent btn-sm" id="btn-use-board">🛹 Board (<span id="hud-boards">0</span>) [H]</button>
+    </div>
+  </div>
+</div>
+
+<!-- 20 Worlds Screen -->
+<div id="worlds-screen" class="screen backdrop">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">🌍 Select World (20 Stages)</div>
+      <button class="btn btn-glass btn-sm" data-close>✕ Close</button>
+    </div>
+    <div class="panel-body">
+      <div class="grid-cards" id="worlds-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Characters & Skins Screen -->
+<div id="chars-screen" class="screen backdrop">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">🏃 Runners & Outfits</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="pill"><span class="coin-dot"></span><span class="sync-coins">0</span></div>
+        <button class="btn btn-glass btn-sm" data-close>✕ Close</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="grid-cards" id="chars-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Shop Screen -->
+<div id="shop-screen" class="screen backdrop">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">⚡ Power-Up & Gear Shop</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="pill"><span class="coin-dot"></span><span class="sync-coins">0</span></div>
+        <button class="btn btn-glass btn-sm" data-close>✕ Close</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="grid-cards" id="shop-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Missions & Achievements Screen -->
+<div id="missions-screen" class="screen backdrop">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">🎯 Missions & Achievements</div>
+      <button class="btn btn-glass btn-sm" data-close>✕ Close</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-mtab="daily">Daily Missions</button>
+      <button class="tab-btn" data-mtab="achievements">Achievements</button>
+    </div>
+    <div class="panel-body" id="missions-list"></div>
+  </div>
+</div>
+
+<!-- Daily Rewards Screen -->
+<div id="daily-screen" class="screen backdrop">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">🎁 7-Day Daily Rewards</div>
+      <button class="btn btn-glass btn-sm" data-close>✕ Close</button>
+    </div>
+    <div class="panel-body">
+      <p style="color:var(--text-muted);font-size:0.9rem;">Come back every day to claim coins and free hoverboards!</p>
+      <div class="daily-grid" id="daily-grid"></div>
+      <button class="btn btn-play" id="btn-claim-daily" style="align-self:center;margin-top:8px;padding:12px 32px;font-size:1rem;">Claim Today's Reward</button>
+    </div>
+  </div>
+</div>
+
+<!-- Leaderboard Screen -->
+<div id="leaderboard-screen" class="screen backdrop">
+  <div class="panel panel-sm">
+    <div class="panel-header">
+      <div class="panel-title">🏅 High-Score Leaderboard</div>
+      <button class="btn btn-glass btn-sm" data-close>✕ Close</button>
+    </div>
+    <div class="panel-body" id="leaderboard-list"></div>
+  </div>
+</div>
+
+<!-- Settings Screen -->
+<div id="settings-screen" class="screen backdrop">
+  <div class="panel panel-sm">
+    <div class="panel-header">
+      <div class="panel-title">⚙️ Settings</div>
+      <button class="btn btn-glass btn-sm" data-close>✕ Close</button>
+    </div>
+    <div class="panel-body">
+      <div class="setting-row">
+        <span>Music Volume</span>
+        <input type="range" id="set-music" min="0" max="1" step="0.05" value="0.5">
+      </div>
+      <div class="setting-row">
+        <span>SFX Volume</span>
+        <input type="range" id="set-sfx" min="0" max="1" step="0.05" value="0.7">
+      </div>
+      <div class="setting-row">
+        <span>Mute All Audio</span>
+        <button class="btn btn-glass btn-sm" id="set-mute-btn">Off</button>
+      </div>
+      <div class="setting-row">
+        <span>Graphics Quality</span>
+        <button class="btn btn-glass btn-sm" id="set-quality-btn">High</button>
+      </div>
+      <div class="setting-row">
+        <span>Camera Shake</span>
+        <button class="btn btn-glass btn-sm" id="set-shake-btn">On</button>
+      </div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:0.8rem;color:var(--text-muted);">Local progress auto-saved</span>
+        <button class="btn btn-danger btn-sm" id="btn-reset-save">Reset Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Screen -->
+<div id="pause-screen" class="screen backdrop">
+  <div class="panel panel-sm" style="text-align:center;">
+    <div class="panel-title" style="font-size:1.8rem;">⏸ PAUSED</div>
+    <div id="pause-world-info" style="color:var(--accent);font-weight:700;font-size:0.9rem;"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+      <button class="btn btn-play" id="btn-resume" style="padding:14px;">▶ Resume</button>
+      <button class="btn btn-glass" id="btn-restart-pause">🔄 Restart Level</button>
+      <button class="btn btn-glass" id="btn-settings-pause">⚙️ Settings</button>
+      <button class="btn btn-danger" id="btn-quit-pause">🏠 Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game Over Screen -->
+<div id="gameover-screen" class="screen backdrop">
+  <div class="panel panel-sm" style="text-align:center;">
+    <div style="font-size:2.4rem;">💥</div>
+    <div class="panel-title" style="font-size:1.9rem;color:var(--danger);">CAUGHT!</div>
+    <div id="go-new-best" style="display:none;color:var(--primary);font-weight:900;letter-spacing:1px;">✨ NEW HIGH SCORE! ✨</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:rgba(0,0,0,0.3);padding:14px;border-radius:16px;">
+      <div><div style="font-size:0.75rem;color:var(--text-muted);">SCORE</div><div id="go-score" style="font-size:1.35rem;font-weight:900;">0</div></div>
+      <div><div style="font-size:0.75rem;color:var(--text-muted);">DISTANCE</div><div id="go-dist" style="font-size:1.35rem;font-weight:900;">0m</div></div>
+      <div><div style="font-size:0.75rem;color:var(--text-muted);">COINS</div><div id="go-coins" style="font-size:1.35rem;font-weight:900;color:var(--primary);">+0</div></div>
+      <div><div style="font-size:0.75rem;color:var(--text-muted);">TRAINS DODGED</div><div id="go-trains" style="font-size:1.35rem;font-weight:900;">0</div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:6px;">
+      <button class="btn btn-play" id="btn-retry" style="flex:1;padding:14px;font-size:1.05rem;">🔄 Run Again</button>
+      <button class="btn btn-glass" id="btn-go-menu" style="padding:14px;">🏠 Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Completed Screen -->
+<div id="levelcomplete-screen" class="screen backdrop">
+  <div class="panel panel-sm" style="text-align:center;">
+    <div style="font-size:2.6rem;">🏆</div>
+    <div class="panel-title" style="font-size:1.8rem;color:var(--accent);">WORLD CLEARED!</div>
+    <div id="lc-world-name" style="font-weight:700;color:var(--primary);"></div>
+    <div id="lc-reward-text" style="font-size:1rem;font-weight:800;background:rgba(0,245,212,0.12);padding:10px;border-radius:12px;border:1px solid rgba(0,245,212,0.3);"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+      <button class="btn btn-play" id="btn-next-level" style="padding:14px;font-size:1.05rem;">⏭ Next World</button>
+      <button class="btn btn-accent" id="btn-continue-endless">♾ Continue Endless Run</button>
+      <button class="btn btn-glass" id="btn-lc-menu">🏠 Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
