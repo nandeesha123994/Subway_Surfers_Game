@@ -18,3 +18,7 @@ Because the project uses ES6 modules (`type="module"`), run it through a local w
 1. Open the project folder in **VS Code**.
 2. Install the **Live Server** extension.
 3. Right-click `index.html` and choose **Open with Live Server**.
+
+delpoyed URl
+https://lively-torrone-53d238.netlify.app/
+
